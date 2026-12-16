@@ -1,10 +1,10 @@
 import os
 import re
+import shutil
 import cv2
 import numpy as np
 import pytesseract
 import regex
-from PIL import Image
 
 try:
     import easyocr
@@ -19,9 +19,6 @@ try:
     FTFY_AVAILABLE = True
 except Exception:
     FTFY_AVAILABLE = False
-
-TESSERACT_CMD = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
-pytesseract.pytesseract.tesseract_cmd = TESSERACT_CMD
 
 LANGS = "uzb+uzb_cyrl+rus+eng"
 SCALE = 1.75
@@ -223,6 +220,7 @@ def process_image_file(path: str, out_dir: str):
     lines = sorted(lines, key=lambda b: ((b["top"] + b["bottom"]) // 2, b["left"]))
     median_height = np.median([b["bottom"] - b["top"] for b in lines]) if lines else 16
     paragraph_markers = []
+    prev_center = 0.0
 
     for idx, b in enumerate(lines):
         base_text = b.get("text", "")
@@ -231,7 +229,7 @@ def process_image_file(path: str, out_dir: str):
         center = (b["top"] + b["bottom"]) / 2.0
         if idx > 0 and center - prev_center > median_height * PARA_GAP_MULT:
             paragraph_markers.append(idx)
-        prev_center = center if 'prev_center' in locals() else center
+        prev_center = center
 
     indented_lines = prepend_indentation(lines)
     out_lines = []
@@ -246,7 +244,15 @@ def process_image_file(path: str, out_dir: str):
     print("Wrote:", out_path)
 
 
+def configure_tesseract():
+    cmd = os.environ.get("TESSERACT_CMD") or shutil.which("tesseract")
+    if not cmd:
+        raise RuntimeError("Tesseract not found. Install it or set the TESSERACT_CMD environment variable.")
+    pytesseract.pytesseract.tesseract_cmd = cmd
+
+
 def process_folder(input_folder="images", output_folder="results"):
+    configure_tesseract()
     os.makedirs(output_folder, exist_ok=True)
     files = [f for f in os.listdir(input_folder) if
              f.lower().endswith((".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp"))]
