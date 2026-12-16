@@ -8,10 +8,8 @@ import regex
 
 try:
     import easyocr
-
-    EASY_AVAILABLE = True
 except Exception:
-    EASY_AVAILABLE = False
+    pass
 
 try:
     import ftfy
@@ -24,17 +22,10 @@ LANGS = "uzb+uzb_cyrl+rus+eng"
 SCALE = 1.75
 PARA_GAP_MULT = 1.8
 PSM_BLOCK = 6
-PSM_LINE = 7
 USE_EASYOCR_DETECT_FALLBACK = True
-USE_TESSERACT_FOR_FINAL_TEXT = True
-
-_CYR_RE = re.compile(r"[А-Яа-яЁёЎўҚқҒғҲҳЇїІіҢң]", re.UNICODE)
-_LAT_RE = re.compile(r"[A-Za-z]", re.UNICODE)
-_EMOJI_RE = regex.compile(r"\p{Emoji}", flags=regex.UNICODE)
 
 _DASH_PATTERN = re.compile(r"\s*(?:--|—|–|-\s*-|_{2,})\s*")
 _ELLIPSIS = re.compile(r"(?<!\.)\.{3}(?!\.)")
-_GARBAGE_SINGLETONS = set(list("®©™•·¤§^`~|\\/<>$@#&*_="))
 
 
 def read_image(path: str):
