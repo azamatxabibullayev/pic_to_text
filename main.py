@@ -253,6 +253,7 @@ def configure_tesseract():
 
 def process_folder(input_folder="images", output_folder="results"):
     configure_tesseract()
+    os.makedirs(input_folder, exist_ok=True)
     os.makedirs(output_folder, exist_ok=True)
     files = [f for f in os.listdir(input_folder) if
              f.lower().endswith((".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp"))]
